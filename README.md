@@ -2,15 +2,25 @@
 
 **Live dashboard:** https://ant728.github.io/Team-Pandas-Final/app/
 
+**Presentation slides:** https://ant728.github.io/Team-Pandas-Final/slides/ (source: [`slides/index.html`](slides/index.html); every number is read from `outputs/`)
+
 **Team:** Andrew Temo (ant728), Mason Friedman (MasonF9897897), Morgan Waddell (mow228-boop), Ryan Carr (rcarr37)
 
-**Status (final, in progress):** the March 2023 event study on the full sample (333 banks, 10 specifications), the out-of-sample who's-next screen, and the same screen on today's call reports (Sep 30, 2026). Audits: [self-audit, CP2](audits/01_self_audit.md) · [instructor, CP2](audits/02_instructor_audit.md) · [our response](audits/03_audit_response.md) · [self-audit, CP3](audits/04_self_audit.md) · [instructor, CP3](audits/05_instructor_audit.md) · [our response](audits/06_audit_response.md). Proposal: [`PROPOSAL.md`](PROPOSAL.md) (HW8, Nov 14; its numbers are from that date).
+**Status (final, presented Dec 1–3, 2026):** the March 2023 event study on the full sample (333 banks, 10 specifications, plus a placebo test on 249 windows in 2022), the out-of-sample who's-next screen, and the same screen on today's call reports (Sep 30, 2026). Audits: [self-audit, CP2](audits/01_self_audit.md) · [instructor, CP2](audits/02_instructor_audit.md) · [our response](audits/03_audit_response.md) · [self-audit, CP3](audits/04_self_audit.md) · [instructor, CP3](audits/05_instructor_audit.md) · [our response](audits/06_audit_response.md). Proposal: [`PROPOSAL.md`](PROPOSAL.md) (HW8, Nov 14; its numbers are from that date).
 
 ## Our project: bank fragility (Seed 6)
 
 **Question:** When Silicon Valley Bank failed in March 2023, did banks that relied more on uninsured deposits and had larger hidden losses on their bonds fall more? And would those two traits, measured before the crisis, have flagged the banks that got into trouble next?
 
 **One row of the final dataset = one listed bank entity**: the holding company, or the bank itself if it has none. Each row has the entity's Q4 2022 call report measures and its stock's abnormal return over Mar 9–13, 2023. Key: `rssd_id` (also unique on `permco`; both asserted). The sample is every entity in the NY Fed CRSP–FRB link on Dec 31, 2022 (343), including banks that later failed or merged.
+
+### What we find
+
+Banks that had a relatively higher percentage of uninsured deposits fell more than banks with fewer when SVB failed. When we tested the 332 listed banks in our main sample, one standard deviation more of uninsured deposits (16 percentage points) meant a stock return 1.8 points lower over the period of March 9–13, 2023. Unrealized bond losses (the other variable of SVB's failure) did not add anything to the model once we accounted for uninsured deposits. Most of the effect captured in our study occurred on March 13, after regulators already guaranteed SVB's deposits, making it look more like contagion rather than a reaction to SVB's failure itself. The effect is large but only borderline significant: compared with 249 ordinary weeks in 2022, March's placebo p-value is 0.08. With one event, we can't rule out chance.
+
+The same two traits did pick out the bank that failed next. A screen built only from December 2022 data ranked First Republic 28th of 337 and flagged it in the top 10%. It missed PacWest (65th), and only 1 of its 34 flags failed. On September 2026 data, no listed bank matches First Republic's 2022 profile on both measures; eight did then. Bond losses have roughly halved since 2022, but uninsured deposit shares haven't changed. Because the screen ranks banks against each other, it always flags a top 10%, so today's flagged banks aren't predicted to fail; they are just the most exposed relative to other banks today.
+
+Sources: [`outputs/regressions.md`](outputs/regressions.md), [`outputs/placebo_windows.md`](outputs/placebo_windows.md), [`outputs/fragility_screen.md`](outputs/fragility_screen.md), [`outputs/fragility_screen_today.md`](outputs/fragility_screen_today.md).
 
 ### How to run
 1. `pip install -r requirements.txt` (Python 3.12; package versions are pinned to the ones that built the committed outputs)
@@ -22,7 +32,8 @@
 
 Current outputs:
 - [`outputs/final_dataset.csv`](outputs/final_dataset.csv): all 343 entities, with flags for why any are out of the sample
-- [`outputs/regressions.md`](outputs/regressions.md): the cross-sectional regressions, with magnitudes. **Main result (R1, 332 banks, SVB left out as the trigger):** a one-SD higher uninsured share (16 pp of domestic deposits) goes with a 1.8 pp lower three-day BHAR (coefficient −0.112, p = 0.047); the average bank's BHAR was −10.0%. With SVB included it's −0.149 (p = 0.023); without SVB and Signature, −0.065 (p = 0.032).
+- [`outputs/regressions.md`](outputs/regressions.md): the cross-sectional regressions, with magnitudes. **Main result (R1, 332 banks, SVB left out as the trigger):** a one-SD higher uninsured share (16 pp of domestic deposits) goes with a 1.8 pp lower three-day BHAR (coefficient −0.112, HC3 p = 0.047, placebo p = 0.084, so borderline); the average bank's BHAR was −10.0%. With SVB included it's −0.149 (p = 0.023); without SVB and Signature, −0.065 (p = 0.032).
+- [`outputs/placebo_windows.md`](outputs/placebo_windows.md): R1 rerun on all 249 three-day windows of 2022. HC3 calls the coefficient significant 9.6% of the time (nominal 5%); March's placebo p-value is 0.084 (`specs_tried.md` #28)
 - [`outputs/summary_stats.csv`](outputs/summary_stats.csv): descriptive statistics
 - [`outputs/fragility_screen.md`](outputs/fragility_screen.md): **who's next.** A screen built only from Dec 2022 call reports (uninsured share and securities losses, top 10% flagged) flags First Republic (rank 28 of 337), the only listed bank that failed after Mar 13, 2023, but not PacWest (rank 65). It catches 2 of the 4 stocks that lost half their value by year-end. The flagged group's precision is low (1 failure among 34 flags), so this is a shortlist, not a forecast. Rules written before ranking: `specs_tried.md`.
 - [`outputs/fragility_screen_today.md`](outputs/fragility_screen_today.md): **who's next today.** The same score on the Sep 30, 2026 call reports ranks 276 listed banks; the top 10% is 28 banks. Because the score is relative, we also compare levels with Dec 2022: securities losses relative to equity roughly halved (median 0.21 → 0.13), uninsured shares are unchanged at the median (36%), and **no bank today matches First Republic's Dec 2022 profile on both measures (8 did in Dec 2022)**. It covers companies listed on Sep 30, 2024, the end of the latest NY Fed link (`specs_tried.md` #26–#27).
@@ -144,4 +155,5 @@ audits/              # self-audits, the instructor's audit, and our response
 docs/                # Zions note, Checkpoint 0 history, dashboard screenshots
 inputs/              # hand-transcribed Zions 10-K figures, with sources
 app/                 # dashboard (GitHub Pages)
+slides/              # presentation (GitHub Pages); reads its numbers from outputs/
 ```

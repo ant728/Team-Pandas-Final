@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Ran After SVB · Team Pandas</title>
+<style>
+:root {
+  --ink: #142d2b; --muted: #4c625e; --subtle: #d9e4db; --paper: #f4f7f1; --white: #fff;
+  --lime: #c6eb98; --accent: #28684d; --warn: #b5562b; --soft: #eef4ec;
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--ink); overflow: hidden; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center; }
+.slide { position: absolute; inset: 0; background: var(--paper); padding: 56px 72px 64px; display: none; flex-direction: column; }
+.slide.active { display: flex; }
+.slide.dark { background: var(--ink); color: var(--white); }
+.eyebrow { font-size: 14px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 14px; }
+.dark .eyebrow { color: var(--lime); }
+h1 { font-size: 64px; line-height: 1.04; letter-spacing: -.035em; margin: 0; font-weight: 750; }
+h2 { font-size: 42px; line-height: 1.1; letter-spacing: -.03em; margin: 0 0 22px; font-weight: 720; }
+p { margin: 0; }
+.lede { font-size: 24px; color: var(--muted); max-width: 980px; }
+.dark .lede { color: #c8d8d1; }
+.grid { display: grid; gap: 22px; flex: 1; min-height: 0; }
+.cols-2 { grid-template-columns: 1fr 1fr; }
+.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.card { background: var(--white); border: 1px solid var(--subtle); border-radius: 18px; padding: 24px 26px; }
+.card h3 { font-size: 24px; margin: 0 0 10px; letter-spacing: -.02em; }
+.card p { font-size: 19px; color: var(--muted); }
+.big { font-size: 96px; font-weight: 780; letter-spacing: -.05em; line-height: 1; color: var(--accent); }
+.big.warn { color: var(--warn); }
+.big-caption { font-size: 22px; margin-top: 12px; }
+.small { font-size: 15px; color: var(--muted); }
+.source { position: absolute; left: 72px; bottom: 22px; font-size: 13px; color: var(--muted); }
+.dark .source { color: #94ada5; }
+.speaker { position: absolute; right: 72px; top: 24px; font-size: 13px; font-weight: 600; color: var(--accent); background: var(--soft); border-radius: 100px; padding: 4px 12px; }
+.dark .speaker { background: #22403c; color: var(--lime); }
+table { width: 100%; border-collapse: collapse; font-size: 21px; }
+th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--subtle); }
+th { font-size: 15px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.main td { font-weight: 700; background: var(--soft); }
+.button { display: inline-block; margin-top: 26px; background: var(--ink); color: var(--white); text-decoration: none; font-size: 22px; font-weight: 650; padding: 14px 24px; border-radius: 12px; }
+.dark .button { background: var(--lime); color: var(--ink); }
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 18px; }
+.step { background: var(--white); border: 1px solid var(--subtle); border-radius: 16px; padding: 20px; position: relative; }
+.step:not(:last-child)::after { content: "→"; position: absolute; right: -16px; top: 50%; transform: translateY(-50%); font-size: 22px; color: var(--accent); }
+.step b { display: block; font-size: 21px; margin-bottom: 6px; }
+.step span { font-size: 17px; color: var(--muted); }
+.stats { display: flex; gap: 48px; margin-top: 34px; }
+.stat b { display: block; font-size: 56px; letter-spacing: -.04em; line-height: 1; }
+.stat span { font-size: 18px; color: var(--muted); }
+ul.points { margin: 8px 0 0; padding-left: 26px; font-size: 26px; }
+ul.points li { margin: 0 0 16px; }
+.tag { display: inline-block; font-size: 15px; font-weight: 700; padding: 3px 10px; border-radius: 100px; background: var(--lime); color: var(--ink); }
+.tag.no { background: #f3d6c8; }
+.note-box { background: var(--soft); border-radius: 16px; padding: 18px 20px; margin-top: 16px; }
+.note-box h3 { font-size: 20px; margin: 0 0 8px; }
+.note-box p { font-size: 16px; color: var(--muted); margin: 0 0 6px; }
+svg text { font-family: inherit; }
+#nav { position: fixed; right: 18px; bottom: 14px; display: flex; gap: 8px; align-items: center; font-size: 13px; z-index: 5; }
+#count { background: #22403c; color: #fff; border-radius: 8px; padding: 6px 10px; }
+#nav button { background: #22403c; color: var(--white); border: 0; border-radius: 8px; padding: 6px 12px; font-size: 15px; cursor: pointer; }
+#status { position: fixed; left: 18px; bottom: 14px; color: #f3d6c8; font-size: 13px; z-index: 5; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 -->
+<section class="slide dark" data-speaker="Andrew">
+  <p class="eyebrow">Team Pandas · FIN 331 · Fall 2026</p>
+  <h1>Who ran after SVB?</h1>
+  <p class="lede" style="margin-top:22px;font-size:30px;max-width:900px">SVB failed in 48 hours. Which banks did the market run from next, and could you have seen it coming?</p>
+  <p class="lede" style="margin-top:auto">Andrew Temo · Mason Friedman · Morgan Waddell · Ryan Carr</p>
+  <a class="button" href="../app/" style="align-self:flex-start">Live dashboard →</a>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-speaker="Andrew">
+  <p class="eyebrow">The question</p>
+  <h2>Two balance-sheet traits could make a bank the next SVB</h2>
+  <div class="grid cols-2" style="flex:none">
+    <div class="card"><h3>Uninsured deposits</h3><p>Deposits above the $250,000 FDIC limit can leave in a day. More of them means more <b>run risk</b>.</p></div>
+    <div class="card"><h3>Unrecognized bond losses</h3><p>Held-to-maturity bonds sit at cost, so their losses don't show up in book equity: a <b>hidden hole</b> if the bank has to sell.</p></div>
+  </div>
+  <p class="lede" style="margin-top:30px">Did listed banks with more of each fall more after SVB? And would the same traits, measured beforehand, have flagged the banks that failed next?</p>
+  <p class="small" style="margin-top:18px">Who would pay: bank supervisors, investors and short sellers, and companies deciding where to keep large deposits.</p>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-speaker="Ryan">
+  <p class="eyebrow">How we measured it</p>
+  <h2>Every listed bank, measured before the crash, judged by its stock</h2>
+  <div class="flow">
+    <div class="step"><b>Listed banks</b><span>NY Fed CRSP–FRB link, Dec 31, 2022, including the ones that later failed</span></div>
+    <div class="step"><b>Balance sheets</b><span>Dec 2022 FDIC call reports, summed to each company through the regulator's ownership records</span></div>
+    <div class="step"><b>The crash</b><span>CRSP stock returns over Mar 9, 10 and 13, 2023, minus the market (CRSP keeps failed banks)</span></div>
+    <div class="step"><b>The test</b><span>Regress each bank's crash return on its two traits, controlling for size</span></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b data-v="n_total">—</b><span>listed banks</span></div>
+    <div class="stat"><b data-v="n_in">—</b><span>with data</span></div>
+    <div class="stat"><b data-v="n_main">—</b><span>in the main sample<br>(SVB left out: it <i>is</i> the event)</span></div>
+  </div>
+  <p class="source">Data: outputs/final_dataset.csv · pipeline: python run_all.py</p>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-speaker="Mason">
+  <p class="eyebrow">What the crash looked like</p>
+  <h2>Banks with more uninsured deposits fell further</h2>
+  <div style="display:grid;grid-template-columns:1fr 300px;gap:28px;flex:1;min-height:0">
+    <div class="card" style="padding:12px 16px"><svg id="scatter" viewBox="0 0 820 440" width="100%" height="100%" role="img" aria-label="Crash return against uninsured deposit share"></svg></div>
+    <div style="display:flex;flex-direction:column;justify-content:center">
+      <p style="font-size:21px">Each dot is a bank. Left to right: share of deposits that are uninsured. Top to bottom: return over Mar 9–13, 2023, minus the market.</p>
+      <a class="button" href="../app/#results">Open it live →</a>
+    </div>
+  </div>
+  <p class="source">Data: outputs/final_dataset.csv (in-sample banks)</p>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-speaker="Morgan">
+  <p class="eyebrow">The main result</p>
+  <h2>The market sorted banks on run risk, not on hidden losses</h2>
+  <div class="grid cols-2" style="flex:none">
+    <div class="card">
+      <div class="big" data-v="mag">—</div>
+      <p class="big-caption">three-day return for a bank with <b data-v="sd">—</b> more of its deposits uninsured (one standard deviation)</p>
+      <p class="small" style="margin-top:14px">Average bank: <span data-v="mean_bhar">—</span>. Coefficient <span data-v="r1_coef">—</span>, <span data-v="r1_n">—</span> banks. Large, but borderline: placebo p = <span data-v="placebo_p">—</span>.</p>
+    </div>
+    <div class="card">
+      <div class="big warn" data-v="loss_big">—</div>
+      <p class="big-caption" data-v="loss_caption">—</p>
+      <p class="small" style="margin-top:14px">HTM loss / equity in the main regression: coefficient <span data-v="r1_htm">—</span>, p = <span data-v="r1_htm_p">—</span>. The losses were in the footnotes, so the market may already have known.</p>
+    </div>
+  </div>
+  <p class="source">Data: outputs/regressions.csv (R1, main sample), outputs/final_dataset.csv, outputs/placebo_windows.csv</p>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-speaker="Morgan">
+  <p class="eyebrow">How much to trust it</p>
+  <h2>Large, but only borderline significant</h2>
+  <div style="display:grid;grid-template-columns:470px 1fr;gap:26px;flex:1;min-height:0">
+    <div>
+      <table>
+        <thead><tr><th>Sample</th><th class="num">Banks</th><th class="num">Coef.</th><th class="num">p</th></tr></thead>
+        <tbody id="svb-rows"></tbody>
+      </table>
+      <p class="small" style="margin-top:12px">It shows up on Monday, Mar 13, after the rescue. Over Mar 9–10 alone: <span data-v="r7_coef">—</span> (p = <span data-v="r7_p">—</span>).</p>
+      <div class="note-box">
+        <h3>Placebo test: <span data-v="pl_n">—</span> ordinary weeks in 2022</h3>
+        <p>The same regression looks significant <b data-v="pl_fp">—</b> of the time (should be 5%).</p>
+        <p>Against them, March's placebo p = <b data-v="placebo_p2">—</b>. No 2022 week came close to March's coefficient.</p>
+      </div>
+    </div>
+    <div class="card" style="padding:12px 16px"><svg id="coefs" viewBox="0 0 640 380" width="100%" height="100%" role="img" aria-label="Uninsured coefficient across ten specifications"></svg></div>
+  </div>
+  <p class="source">Data: outputs/regressions.csv, outputs/placebo_windows.csv · intervals = coefficient ± 1.96 × HC3 SE · every spec logged in specs_tried.md before it ran</p>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-speaker="Ryan">
+  <p class="eyebrow">Who's next: the 2023 test</p>
+  <h2>Using only Dec 2022 data, the screen flagged First Republic</h2>
+  <p class="lede" style="font-size:20px;margin-bottom:22px">Rank every bank on its two traits, flag the top 10%, then check what happened after Mar 13, 2023. Rules written down before anything was ranked.</p>
+  <div class="grid cols-2" style="flex:none">
+    <div class="card"><h3>First Republic <span class="tag" data-v="frc_tag">—</span></h3><p>Rank <b data-v="frc_rank">—</b> of <span data-v="n_ranked">—</span>. Failed May 1, 2023.</p></div>
+    <div class="card"><h3>PacWest <span class="tag no" data-v="pacw_tag">—</span></h3><p>Rank <b data-v="pacw_rank">—</b>. Inside the top 20%, but not the pre-set top 10%.</p></div>
+  </div>
+  <table style="margin-top:24px">
+    <thead><tr><th>Outcome after Mar 13, 2023</th><th class="num">Caught</th><th class="num">Flags that had it</th><th class="num">Random flagging</th></tr></thead>
+    <tbody id="score-rows"></tbody>
+  </table>
+  <p class="small" style="margin-top:12px">About 10× better than random, but most flagged banks were fine: a shortlist, not a forecast.</p>
+  <p class="source">Data: outputs/fragility_screen.csv, outputs/fragility_screen_scorecard.csv</p>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-speaker="Mason">
+  <p class="eyebrow">Who's next: today</p>
+  <h2>Today, no bank looks like First Republic did</h2>
+  <div style="display:grid;grid-template-columns:340px 1fr;gap:30px;flex:1;min-height:0;align-items:start">
+    <div class="card"><div class="big"><span data-v="frc_then">—</span> → <span data-v="frc_now">—</span></div><p class="big-caption">banks at or above First Republic's Dec 2022 levels on both traits</p></div>
+    <div>
+      <table>
+        <thead><tr><th></th><th class="num">Dec 31, 2022</th><th class="num" data-v="now_label">Today</th></tr></thead>
+        <tbody id="then-now"></tbody>
+      </table>
+      <p class="small" style="margin-top:14px">Bond losses roughly halved; uninsured deposits haven't moved. Today's top 10% is the <i>relatively</i> most exposed, not banks as exposed as 2023's failures. Covers banks listed by Sep 30, 2024.</p>
+      <a class="button" href="../app/#screen" style="font-size:19px;padding:11px 20px">Today's list, live →</a>
+    </div>
+  </div>
+  <p class="source">Data: outputs/fragility_screen_today_summary.csv (call reports of <span data-v="now_label2">—</span>)</p>
+</section>
+
+<!-- 9 -->
+<section class="slide dark" data-speaker="Andrew">
+  <p class="eyebrow">Takeaway</p>
+  <h2 style="font-size:48px">The market ran from uninsured deposits, and that risk hasn't gone away</h2>
+  <ul class="points" style="margin-top:20px">
+    <li>One SD more uninsured deposits: <b data-v="mag2">—</b> in three days. Large, but borderline with one event (placebo p = <span data-v="placebo_p_short">—</span>).</li>
+    <li>Hidden bond losses: no separate effect we could detect.</li>
+    <li>A pre-crisis screen would have shortlisted First Republic.</li>
+    <li>Since 2023 bond losses have halved, but uninsured deposits are as high as ever.</li>
+  </ul>
+  <p class="lede" style="margin-top:auto">Live dashboard: ant728.github.io/Team-Pandas-Final/app · Code and audits: github.com/ant728/Team-Pandas-Final</p>
+</section>
+
+<!-- Backup slides -->
+<section class="slide" data-speaker="Backup">
+  <p class="eyebrow">Backup · why SVB is out of the main sample</p>
+  <h2>SVB caused the shock; it can't also be a bank reacting to it</h2>
+  <ul class="points" style="font-size:23px">
+    <li>Our question is how the shock spread to <i>other</i> banks. SVB's own collapse is the event.</li>
+    <li>Signature is a separate bank the run spread to, so it stays, at −100%: shareholders of an FDIC-seized bank are wiped out.</li>
+    <li>We chose this after seeing the instructor's audit table, and say so in specs_tried.md #17. All three samples are reported.</li>
+  </ul>
+</section>
+<section class="slide" data-speaker="Backup">
+  <p class="eyebrow">Backup · the common shock</p>
+  <h2>Controlling for each bank's link to regional-bank stocks barely moves the result</h2>
+  <ul class="points" style="font-size:23px">
+    <li>All banks share the same three days, so their returns move together.</li>
+    <li>KRE beta: how much each bank moved with the regional-bank ETF over the prior year (days −250 to −30).</li>
+    <li>With it (R5) the uninsured coefficient is <b data-v="r5_coef">—</b> (p = <span data-v="r5_p">—</span>), vs. <span data-v="r1_coef2">—</span> in R1.</li>
+  </ul>
+</section>
+<section class="slide" data-speaker="Backup">
+  <p class="eyebrow">Backup · linking banks to companies</p>
+  <h2>We follow the regulator's ownership records up to the listed company</h2>
+  <ul class="points" style="font-size:23px">
+    <li>The FDIC reports banks; the stock belongs to the company above them.</li>
+    <li>Walking the FFIEC NIC ownership file matches <b data-v="n_fdic">—</b> of <span data-v="n_total2">—</span> companies (the rest are non-banks).</li>
+    <li>A bank owned by another bank is left out of the sums, because its parent's report already includes it.</li>
+  </ul>
+</section>
+<section class="slide" data-speaker="Backup">
+  <p class="eyebrow">Backup · data choices</p>
+  <h2>Why CRSP, and why the Q4 2022 call reports</h2>
+  <ul class="points" style="font-size:23px">
+    <li>Free price data drops delisted stocks, so SVB, Signature and First Republic would vanish: survivorship bias in exactly the banks we study.</li>
+    <li>Q4 2022 call reports were due Jan 30, 2023, so they were public before the event.</li>
+    <li>Every specification is in specs_tried.md, committed before it ran; <span data-v="n_checks">—</span> hand checks recompute key numbers a second way, and every raw input is hash-checked.</li>
+  </ul>
+</section>
+<section class="slide" data-speaker="Backup">
+  <p class="eyebrow">Backup · placebo test</p>
+  <h2><span data-v="pl_extreme">—</span> of ordinary weeks were as extreme as March</h2>
+  <div class="card" style="padding:12px 16px;flex:1;min-height:0"><svg id="placebo" viewBox="0 0 1100 440" width="100%" height="100%" role="img" aria-label="Placebo t-statistics for 2022 three-day windows, with March 2023 marked"></svg></div>
+  <p class="source">Data: outputs/placebo_windows.csv (R1 rerun on every three-day window of 2022), outputs/regressions.csv · specs_tried.md #28</p>
+</section>
+
+</div>
+<div id="status"></div>
+<div id="nav"><button id="prev" aria-label="Previous slide">←</button><span id="count"></span><button id="next" aria-label="Next slide">→</button></div>
+
+<script type="module">
+const slides = [...document.querySelectorAll(".slide")];
+const stage = document.getElementById("stage");
+let current = 0;
+
+function fit() {
+  const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+  stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+}
+function show(i) {
+  current = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((el, k) => el.classList.toggle("active", k === current));
+  const spk = slides[current].dataset.speaker;
+  document.getElementById("count").textContent = `${current + 1} / ${slides.length}`;
+  slides.forEach((el) => el.querySelector(".speaker")?.remove());
+  if (spk) slides[current].insertAdjacentHTML("afterbegin", `<span class="speaker">${spk}</span>`);
+  history.replaceState(null, "", `#${current + 1}`);
+}
+window.addEventListener("resize", fit);
+document.addEventListener("keydown", (e) => {
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(current + 1); }
+  if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(current - 1); }
+  if (e.key === "Home") show(0);
+  if (e.key === "End") show(slides.length - 1);
+});
+document.getElementById("next").onclick = () => show(current + 1);
+document.getElementById("prev").onclick = () => show(current - 1);
+fit();
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+
+// ---------- data: every number below is read from outputs/ ----------
+function parseCsv(text) {
+  const rows = []; let row = [], field = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"' && text[i + 1] === '"') { field += '"'; i++; } else if (c === '"') q = false; else field += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(field); field = ""; if (row.length > 1 || row[0] !== "") rows.push(row); row = []; }
+    else field += c;
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  const [head, ...body] = rows;
+  return body.map((r) => Object.fromEntries(head.map((h, k) => [h.trim(), r[k]])));
+}
+const get = async (f) => { const r = await fetch(`../outputs/${f}`, { cache: "no-store" }); if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`); return parseCsv(await r.text()); };
+const num = (v) => (v === undefined || v === "" ? null : Number(v));
+const yes = (v) => String(v).trim().toLowerCase() === "true";
+const pct1 = (v) => `${v < 0 ? "−" : ""}${Math.abs(v * 100).toFixed(1)}%`;
+const pp = (v) => `${v < 0 ? "−" : "+"}${Math.abs(v * 100).toFixed(1)} pp`;
+const coefFmt = (v) => (v < 0 ? "−" : "") + Math.abs(v).toFixed(3);
+const setV = (key, text) => document.querySelectorAll(`[data-v="${key}"]`).forEach((el) => (el.textContent = text));
+const NS = "http://www.w3.org/2000/svg";
+const svgEl = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
+
+try {
+  const [final, regs, screen, card, today, placebo, checksText] = await Promise.all([
+    get("final_dataset.csv"), get("regressions.csv"), get("fragility_screen.csv"),
+    get("fragility_screen_scorecard.csv"), get("fragility_screen_today_summary.csv"), get("placebo_windows.csv"),
+    fetch("../outputs/hand_checks.md", { cache: "no-store" }).then((r) => (r.ok ? r.text() : ""))]);
+  setV("n_checks", (checksText.match(/\| PASS \|/g) || []).length || "Our");
+
+  // Sample counts
+  const inS = final.filter((r) => yes(r.in_sample)), main = final.filter((r) => yes(r.main_sample));
+  setV("n_total", final.length); setV("n_total2", final.length); setV("n_in", inS.length); setV("n_main", main.length);
+  setV("n_fdic", final.filter((r) => yes(r.has_fdic)).length);
+
+  // Regressions
+  const coef = (id, v = "uninsured_dep_share") => regs.find((r) => r.spec.startsWith(id + " ") && r.variable === v);
+  const r1 = coef("R1"), r1h = coef("R1", "htm_loss_to_equity"), r5 = coef("R5");
+  const u = main.map((r) => num(r.uninsured_dep_share));
+  const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+  const sd = Math.sqrt(u.reduce((s, x) => s + (x - mean(u)) ** 2, 0) / (u.length - 1));
+  setV("mag", pp(num(r1.coef) * sd)); setV("mag2", pp(num(r1.coef) * sd)); setV("sd", `${(sd * 100).toFixed(0)} pp`);
+  setV("mean_bhar", pct1(mean(main.map((r) => num(r.bhar_0_2)))));
+  setV("r1_coef", coefFmt(num(r1.coef))); setV("r1_coef2", coefFmt(num(r1.coef))); setV("r1_p", num(r1.p).toFixed(3)); setV("r1_n", r1.n);
+  setV("r1_htm", coefFmt(num(r1h.coef))); setV("r1_htm_p", num(r1h.p).toFixed(2));
+  setV("r5_coef", coefFmt(num(r5.coef))); setV("r5_p", num(r5.p).toFixed(3));
+  // How many of R1-R10 find a significant (p < 0.05) bond-loss coefficient? Counted from the file, not typed.
+  const lossVars = new Set(["htm_loss_to_equity", "sec_loss_to_equity", "htm_loss_to_equity_w", "sec_loss_to_equity_w"]);
+  const lossRows = regs.filter((r) => /^R(10|[1-9]) /.test(r.spec) && lossVars.has(r.variable));
+  const sigLoss = lossRows.filter((r) => num(r.p) < 0.05).length;
+  setV("loss_big", sigLoss === 0 ? "None" : `${sigLoss} of ${lossRows.length}`);
+  setV("loss_caption", sigLoss === 0 ? `significant effect of hidden bond losses, in all ${lossRows.length} specifications`
+    : `specifications with a significant bond-loss effect`);
+
+  // Placebo test (step 10, specs_tried.md #28): every number counted from outputs/placebo_windows.csv
+  const r1t = num(r1.t), pt = placebo.map((r) => num(r.t));
+  const placeboP = pt.filter((t) => Math.abs(t) >= Math.abs(r1t)).length / pt.length;
+  setV("placebo_p", placeboP.toFixed(3)); setV("placebo_p2", placeboP.toFixed(3)); setV("placebo_p_short", placeboP.toFixed(2));
+  setV("pl_n", placebo.length); setV("pl_fp", pct1(placebo.filter((r) => num(r.p) < 0.05).length / placebo.length));
+  setV("pl_extreme", pct1(placeboP));
+  const r7 = coef("R7"); setV("r7_coef", coefFmt(num(r7.coef))); setV("r7_p", num(r7.p).toFixed(2));
+  {
+    const ps = document.getElementById("placebo"), PW = 1100, PH = 440, PL = 40, PR = 20, PT = 40, PB = 70;
+    const lo = -3.5, hi = 4.5, step = 0.5, edges = Array.from({ length: (hi - lo) / step + 1 }, (_, i) => lo + i * step);
+    const counts = edges.slice(0, -1).map((a, i) => pt.filter((t) => t >= a && t < edges[i + 1]).length);
+    const px = (t) => PL + (t - lo) / (hi - lo) * (PW - PL - PR), top = Math.max(...counts), base = PH - PB;
+    counts.forEach((n, i) => { if (!n) return;
+      const a = edges[i], b = edges[i + 1], h = n / top * (base - PT - 10), extreme = b <= -Math.abs(r1t) || a >= Math.abs(r1t);
+      ps.append(svgEl("rect", { x: px(a) + 3, y: base - h, width: px(b) - px(a) - 6, height: h, fill: extreme ? "#f3d6c8" : "#c8d8d1" }));
+      ps.append(svgEl("text", { x: (px(a) + px(b)) / 2, y: base - h - 8, "text-anchor": "middle", "font-size": 14, fill: "#4c625e" }, n)); });
+    ps.append(svgEl("line", { x1: PL, x2: PW - PR, y1: base, y2: base, stroke: "#4c625e" }));
+    for (let t = -3; t <= 4; t++) ps.append(svgEl("text", { x: px(t), y: base + 24, "text-anchor": "middle", "font-size": 14, fill: "#4c625e" }, (t < 0 ? "−" : "") + Math.abs(t)));
+    ps.append(svgEl("text", { x: PW / 2, y: base + 52, "text-anchor": "middle", "font-size": 15, fill: "#142d2b" }, "t-statistic of the uninsured-deposit coefficient, one per three-day window of 2022 · orange bars: at least as far from zero as March"));
+    ps.append(svgEl("line", { x1: px(r1t), x2: px(r1t), y1: PT - 10, y2: base, stroke: "#b5562b", "stroke-width": 3 }));
+    ps.append(svgEl("text", { x: px(r1t) + 10, y: PT + 4, "font-size": 17, "font-weight": 700, fill: "#b5562b" }, `March 2023: t = ${r1t < 0 ? "−" : ""}${Math.abs(r1t).toFixed(2)}`));
+    ps.append(svgEl("text", { x: px(r1t) + 10, y: PT + 24, "font-size": 14, fill: "#4c625e" }, `placebo p = ${placeboP.toFixed(3)}`));
+  }
+
+  // Slide 6: the three samples
+  const three = [["R1", "Main: without SVB", true], ["R6", "Including SVB", false], ["R3", "Without SVB and Signature", false]];
+  document.getElementById("svb-rows").innerHTML = three.map(([id, label, m]) => { const r = coef(id);
+    return `<tr class="${m ? "main" : ""}"><td>${label}</td><td class="num">${r.n}</td><td class="num">${coefFmt(num(r.coef))}</td><td class="num">${num(r.p).toFixed(3)}</td></tr>`; }).join("");
+
+  // Slide 6: coefficient chart R1-R10
+  const specs = Array.from({ length: 10 }, (_, i) => `R${i + 1}`).map((id) => {
+    const r = coef(id, id === "R8" || id === "R9" ? "uninsured_dep_share_w" : "uninsured_dep_share");
+    return { id, c: num(r.coef), lo: num(r.coef) - 1.96 * num(r.se), hi: num(r.coef) + 1.96 * num(r.se) }; });
+  const names = { R1: "R1 · main", R2: "R2 · all bond losses", R3: "R3 · no Signature", R4: "R4 · market-model CAR", R5: "R5 · + KRE beta",
+    R6: "R6 · with SVB", R7: "R7 · Mar 9–10 only", R8: "R8 · winsorized", R9: "R9 · winsorized, R2", R10: "R10 · banks only" };
+  const cs = document.getElementById("coefs"), lo = Math.min(...specs.map((s) => s.lo), 0), hi = Math.max(...specs.map((s) => s.hi), 0);
+  const X = (v) => 200 + (v - lo) / (hi - lo) * 410, Y = (i) => 30 + i * 33;
+  cs.append(svgEl("line", { x1: X(0), x2: X(0), y1: 14, y2: 350, stroke: "#4c625e", "stroke-dasharray": "4 4" }));
+  cs.append(svgEl("text", { x: X(0), y: 370, "text-anchor": "middle", "font-size": 13, fill: "#4c625e" }, "0"));
+  for (const t of [-0.25, -0.2, -0.15, -0.1, -0.05]) if (t > lo) {
+    cs.append(svgEl("line", { x1: X(t), x2: X(t), y1: 14, y2: 350, stroke: "#d9e4db" }));
+    cs.append(svgEl("text", { x: X(t), y: 370, "text-anchor": "middle", "font-size": 13, fill: "#4c625e" }, t.toFixed(2)));
+  }
+  specs.forEach((s, i) => {
+    const color = s.id === "R7" ? "#b5562b" : s.id === "R1" ? "#142d2b" : "#28684d";
+    cs.append(svgEl("text", { x: 0, y: Y(i) + 5, "font-size": 15, "font-weight": s.id === "R1" || s.id === "R7" ? 700 : 400, fill: color }, names[s.id]));
+    cs.append(svgEl("line", { x1: X(s.lo), x2: X(s.hi), y1: Y(i), y2: Y(i), stroke: color, "stroke-width": 2.5 }));
+    cs.append(svgEl("circle", { cx: X(s.c), cy: Y(i), r: 6, fill: color }));
+  });
+
+  // Slide 4: scatter (in-sample banks)
+  const sc = document.getElementById("scatter"), W = 820, H = 440, L = 64, B = 50, T = 14, R = 16;
+  const sx = (v) => L + v / 1.05 * (W - L - R), sy = (v) => T + (0.25 - v) / 1.25 * (H - T - B);
+  for (const t of [0, 0.25, 0.5, 0.75, 1]) { sc.append(svgEl("line", { x1: sx(t), x2: sx(t), y1: T, y2: H - B, stroke: "#eef4ec" }));
+    sc.append(svgEl("text", { x: sx(t), y: H - B + 22, "text-anchor": "middle", "font-size": 13, fill: "#4c625e" }, `${t * 100}%`)); }
+  for (const t of [0, -0.25, -0.5, -0.75, -1]) { sc.append(svgEl("line", { x1: L, x2: W - R, y1: sy(t), y2: sy(t), stroke: t === 0 ? "#9fb3ab" : "#eef4ec" }));
+    sc.append(svgEl("text", { x: L - 8, y: sy(t) + 4, "text-anchor": "end", "font-size": 13, fill: "#4c625e" }, `${t < 0 ? "−" : ""}${Math.abs(Math.round(t * 100))}%`)); }
+  sc.append(svgEl("text", { x: (W + L) / 2, y: H - 6, "text-anchor": "middle", "font-size": 14, fill: "#142d2b" }, "Uninsured share of domestic deposits, Dec 2022"));
+  sc.append(svgEl("text", { x: 14, y: (H - B) / 2, "font-size": 14, fill: "#142d2b", transform: `rotate(-90 14 ${(H - B) / 2})`, "text-anchor": "middle" }, "Return vs. market, Mar 9–13"));
+  const label = new Set(["SIVB", "SBNY", "FRC", "WAL", "PACW", "JPM"]);
+  const left = new Set(["SBNY", "PACW"]);   // labels drawn to the left of their dot, so neighbours don't collide
+  for (const r of inS) { const x = num(r.uninsured_dep_share), y = num(r.bhar_0_2); if (x == null || y == null) continue;
+    const hot = label.has(r.ticker);
+    sc.append(svgEl("circle", { cx: sx(Math.min(x, 1.05)), cy: sy(Math.max(y, -1)), r: hot ? 6 : 4, fill: hot ? "#b5562b" : "#28684d", "fill-opacity": hot ? 0.95 : 0.45 }));
+    if (hot) sc.append(svgEl("text", { x: sx(Math.min(x, 1.05)) + (left.has(r.ticker) ? -10 : 10), y: sy(Math.max(y, -1)) + (r.ticker === "SBNY" ? 18 : 4),
+      "text-anchor": left.has(r.ticker) ? "end" : "start", "font-size": 14, "font-weight": 700, fill: "#142d2b" }, r.ticker)); }
+
+  // Slide 7: screen, named cases and scorecard
+  const frc = screen.find((r) => r.ticker === "FRC"), pacw = screen.find((r) => r.ticker === "PACW");
+  setV("frc_rank", `#${frc.rank}`); setV("pacw_rank", `#${pacw.rank}`); setV("n_ranked", screen.length);
+  setV("frc_tag", yes(frc.flag_top10) ? "flagged" : "not flagged"); setV("pacw_tag", yes(pacw.flag_top10) ? "flagged" : "not flagged");
+  document.getElementById("score-rows").innerHTML = card.filter((c) => num(c.cutoff) === 0.1).map((c) =>
+    `<tr><td>${c.outcome === "fdic_failure" ? "FDIC failure (through Dec 31)" : "Stock fell 50% or more (through Dec 29)"}</td>
+     <td class="num">${c.hits} of ${c.events}</td><td class="num">${c.hits} of ${c.flagged} (${pct1(num(c.precision))})</td>
+     <td class="num">${pct1(num(c.base_rate))}</td></tr>`).join("");
+
+  // Slide 8: then and now
+  const [then, now] = today;
+  const d = now.report_date, nowLabel = new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6))).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  setV("now_label", nowLabel); setV("now_label2", nowLabel); setV("frc_then", then.at_or_above_frc_both); setV("frc_now", now.at_or_above_frc_both);
+  const rowsTN = [["Banks ranked", (r) => r.banks_ranked], ["Median uninsured share", (r) => pct1(num(r.median_uninsured_share))],
+    ["Median bond losses / equity", (r) => num(r.median_sec_loss_to_equity).toFixed(2)], ["90th pct. bond losses / equity", (r) => num(r.p90_sec_loss_to_equity).toFixed(2)]];
+  document.getElementById("then-now").innerHTML = rowsTN.map(([l, f]) => `<tr><td>${l}</td><td class="num">${f(then)}</td><td class="num">${f(now)}</td></tr>`).join("");
+} catch (err) {
+  document.getElementById("status").textContent = "Could not load outputs/: " + err.message;
+}
+</script>
+</body>
+</html>
