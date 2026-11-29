@@ -92,7 +92,10 @@ def main():
              f"Placebo t-statistics: 5th–95th percentile {res['t'].quantile(.05):.2f} to {res['t'].quantile(.95):.2f} "
              "(about −1.65 to 1.65 if HC3 were right).", ""]
     (OUTPUTS / "placebo_windows.md").write_text("\n".join(lines), encoding="utf-8")
-    print("\n".join(lines))
+    # ASCII only, so running this step directly also works on a Windows console (audits/07_self_audit.md, C)
+    print(f"Placebo windows: {s_all['windows']} ({s_non['windows']} non-overlapping). Share with HC3 p < 0.05: "
+          f"{s_all['false_pos']:.1%} ({s_non['false_pos']:.1%}). Placebo p-value for March: {s_all['placebo_p']:.3f} "
+          f"({s_non['placebo_p']:.3f}). Report: outputs/placebo_windows.md")
 
 
 if __name__ == "__main__":
