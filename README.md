@@ -133,6 +133,24 @@ The detailed bank-by-bank values are in [`outputs/ffiec_fdic_comparison.md`](out
 10. **Standard errors.** All banks share the same three trading days, so their abnormal returns are correlated beyond the market (a regional-bank factor). HC3 standard errors do not correct for that, so our p-values are probably too small. R5 adds each bank's pre-event beta to KRE (a regional-bank ETF) as a control for that common factor; the uninsured-share coefficient barely moves (see `outputs/regressions.md`). This reduces the problem but doesn't remove it. **Placebo windows measure it** (`specs_tried.md` #28, `outputs/placebo_windows.md`): rerunning R1 on all 249 three-day windows of 2022, when there was no bank run, the HC3 test calls the uninsured-share coefficient significant 9.6% of the time, about twice the nominal 5%. Ranked against those windows, March's t-statistic (−1.99) has a placebo p-value of **0.084** (0.048 on the 83 non-overlapping windows), so by our pre-set rule R1's significance does not survive the placebo test. The size is another matter: no 2022 window comes close to March's −0.112 (the most negative is −0.046), although March was also far more volatile. We read the main result as large but only borderline significant (p between 0.05 and 0.10).
 11. **Pre-tax losses vs. after-tax equity.** HTM losses are pre-tax while `EQTOT` is after-tax, and in `sec_loss_to_equity` the AFS losses have already reduced `EQTOT` through AOCI.
 
+## References
+
+**Research we build on**
+- Jiang, Erica Xuewei, Gregor Matvos, Tomasz Piskorski, and Amit Seru (2024). "Monetary Tightening and U.S. Bank Fragility in 2023: Mark-to-Market Losses and Uninsured Depositor Runs?" *Journal of Financial Economics* 159, 103899. They study the same two ingredients as our two traits: unrealized losses on bank assets and reliance on uninsured deposits. They mark loans to market as well as securities; we measure securities only (threat 3). What we add is the stock market's reaction in March 2023 and an out-of-sample screen.
+
+**Published facts we check our numbers against** (`outputs/hand_checks.md`)
+- Board of Governors of the Federal Reserve System (2023). *Review of the Federal Reserve's Supervision and Regulation of Silicon Valley Bank*, April 28, 2023: about 94% of SVB's domestic deposits were uninsured.
+- SVB Financial Group, Form 10-K for fiscal year 2022: held-to-maturity securities about $15.1B below amortized cost.
+- Zions Bancorporation, Form 10-K for fiscal year 2022: the AFS-to-HTM transfer (see [`docs/zions_measurement.md`](docs/zions_measurement.md)).
+
+**Data** (where each comes from and how to get it again: "Data provenance" above)
+- Federal Reserve Bank of New York, CRSP–FRB link (Sep 30, 2024 vintage).
+- FDIC BankFind Suite API: call report financials, institutions, and failures.
+- FFIEC National Information Center (NIC): ownership relationships and entity attributes.
+- FFIEC Central Data Repository: Q4 2022 call report bulk file (cross-check only).
+- CRSP daily stock file, via WRDS (licensed to Lehigh; pulled by Prof. Bowen).
+- Yahoo Finance via the `yfinance` package: KRE prices, and three banks' prices for a cross-check.
+
 ## Project history
 
 How we picked this project (three candidate ideas, Oct 15) and the first proof of concept (Oct 23) are in [`docs/checkpoint0_candidates.md`](docs/checkpoint0_candidates.md) and [`STATUS.md`](STATUS.md).
