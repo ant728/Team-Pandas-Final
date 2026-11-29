@@ -1,4 +1,5 @@
 """Rebuild everything from the raw sources: python run_all.py"""
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -21,5 +22,6 @@ STEPS = [
 
 for step in STEPS:
     print(f"\n=== {step} ===", flush=True)
-    subprocess.run([sys.executable, str(CODE / step)], cwd=CODE, check=True)
+    # UTF-8 mode, so a step that prints a symbol (≥, −) doesn't crash on a Windows console (audits/07_self_audit.md, C)
+    subprocess.run([sys.executable, str(CODE / step)], cwd=CODE, check=True, env={**os.environ, "PYTHONUTF8": "1"})
 print("\nDone. See outputs/.")

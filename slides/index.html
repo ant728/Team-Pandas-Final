@@ -176,7 +176,7 @@ svg text { font-family: inherit; }
     <thead><tr><th>Outcome after Mar 13, 2023</th><th class="num">Caught</th><th class="num">Flags that had it</th><th class="num">Random flagging</th></tr></thead>
     <tbody id="score-rows"></tbody>
   </table>
-  <p class="small" style="margin-top:12px">About 10× better than random, but most flagged banks were fine: a shortlist, not a forecast.</p>
+  <p class="small" style="margin-top:12px">Flagged banks were <span data-v="mult_fail">—</span> as likely to fail as a random bank (<span data-v="mult_sev">—</span> for a 50% fall), but most flagged banks were fine: a shortlist, not a forecast.</p>
   <p class="source">Data: outputs/fragility_screen.csv, outputs/fragility_screen_scorecard.csv</p>
 </section>
 
@@ -191,7 +191,7 @@ svg text { font-family: inherit; }
         <thead><tr><th></th><th class="num">Dec 31, 2022</th><th class="num" data-v="now_label">Today</th></tr></thead>
         <tbody id="then-now"></tbody>
       </table>
-      <p class="small" style="margin-top:14px">Bond losses roughly halved; uninsured deposits haven't moved. Today's top 10% is the <i>relatively</i> most exposed, not banks as exposed as 2023's failures. Covers banks listed by Sep 30, 2024.</p>
+      <p class="small" style="margin-top:14px">Bond losses relative to equity fell by about <span data-v="loss_fall">—</span>; uninsured deposits haven't moved. Today's top 10% is the <i>relatively</i> most exposed, not banks as exposed as 2023's failures. Covers banks listed by Sep 30, 2024.</p>
       <a class="button" target="_blank" rel="noopener" href="../app/#screen" style="font-size:19px;padding:11px 20px">Today's list, live →</a>
     </div>
   </div>
@@ -206,7 +206,7 @@ svg text { font-family: inherit; }
     <li>One SD more uninsured deposits: <b data-v="mag2">—</b> in three days. Large, but borderline with one event (placebo p = <span data-v="placebo_p_short">—</span>).</li>
     <li>Hidden bond losses: no separate effect we could detect.</li>
     <li>A pre-crisis screen would have shortlisted First Republic.</li>
-    <li>Since 2023 bond losses have halved, but uninsured deposits are as high as ever.</li>
+    <li>Since 2022 bond losses have fallen by about <span data-v="loss_fall2">—</span>, but uninsured deposits are as high as they were.</li>
   </ul>
   <p class="lede" style="margin-top:auto">Live dashboard: ant728.github.io/Team-Pandas-Final/app · Code and audits: github.com/ant728/Team-Pandas-Final</p>
 </section>
@@ -416,6 +416,8 @@ try {
   const frc = screen.find((r) => r.ticker === "FRC"), pacw = screen.find((r) => r.ticker === "PACW");
   setV("frc_rank", `#${frc.rank}`); setV("pacw_rank", `#${pacw.rank}`); setV("n_ranked", screen.length);
   setV("frc_tag", yes(frc.flag_top10) ? "flagged" : "not flagged"); setV("pacw_tag", yes(pacw.flag_top10) ? "flagged" : "not flagged");
+  const mult = (o) => { const c = card.find((r) => num(r.cutoff) === 0.1 && r.outcome === o); return `${Math.round(num(c.precision) / num(c.base_rate))}×`; };
+  setV("mult_fail", mult("fdic_failure")); setV("mult_sev", mult("severe_loss"));
   document.getElementById("score-rows").innerHTML = card.filter((c) => num(c.cutoff) === 0.1).map((c) =>
     `<tr><td>${c.outcome === "fdic_failure" ? "FDIC failure (through Dec 31)" : "Stock fell 50% or more (through Dec 29)"}</td>
      <td class="num">${c.hits} of ${c.events}</td><td class="num">${c.hits} of ${c.flagged} (${pct1(num(c.precision))})</td>
@@ -424,6 +426,8 @@ try {
   // Slide 8: then and now
   const [then, now] = today;
   const d = now.report_date, nowLabel = new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6))).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  const fall = `${Math.round((1 - num(now.median_sec_loss_to_equity) / num(then.median_sec_loss_to_equity)) * 10) * 10}%`;
+  setV("loss_fall", fall); setV("loss_fall2", fall);
   setV("now_label", nowLabel); setV("now_label2", nowLabel); setV("frc_then", then.at_or_above_frc_both); setV("frc_now", now.at_or_above_frc_both);
   const rowsTN = [["Banks ranked", (r) => r.banks_ranked], ["Median uninsured share", (r) => pct1(num(r.median_uninsured_share))],
     ["Median bond losses / equity", (r) => num(r.median_sec_loss_to_equity).toFixed(2)], ["90th pct. bond losses / equity", (r) => num(r.p90_sec_loss_to_equity).toFixed(2)]];
